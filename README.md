@@ -94,7 +94,6 @@ GET  /stats                                 # Dataset statistics
 
 ### n8n Integration
 ```bash
-GET  /test-n8n                              # Test webhook
 POST /send-to-n8n?frame={tf}&index={idx}   # Send data + image
 POST /indicators-with-n8n?frame={tf}       # Send indicators only
 ```
