@@ -362,7 +362,18 @@ def generate_chart_image_fast(
             # วิธีที่ 1: ใช้ matplotlib (เร็วและเสถียร)
             try:
                 print(f"   Trying matplotlib renderer...")
-                from chart_mpl import create_chart_matplotlib
+                # ลองหลายวิธีการ import
+                import sys
+                import os
+                try:
+                    from .chart_mpl import create_chart_matplotlib
+                except ImportError:
+                    try:
+                        from chart_mpl import create_chart_matplotlib
+                    except ImportError:
+                        current_dir = os.path.dirname(os.path.abspath(__file__))
+                        sys.path.append(current_dir)
+                        from chart_mpl import create_chart_matplotlib
 
                 img_data_uri = create_chart_matplotlib(
                     df=df,
@@ -386,10 +397,16 @@ def generate_chart_image_fast(
                         base64_data = img_data_uri.split(',')[1]
                         img_bytes = base64.b64decode(base64_data)
                         
+                        # สร้างโฟลเดอร์ images ถ้ายังไม่มี
+                        images_dir = "images"
+                        if not os.path.exists(images_dir):
+                            os.makedirs(images_dir)
+                            print(f"📁 Created directory: {images_dir}")
+                        
                         # สร้างชื่อไฟล์ unique
                         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
                         filename = f"chart_{frame}_{timestamp}_{str(uuid.uuid4())[:8]}.png"
-                        filepath = os.path.join("images", filename)
+                        filepath = os.path.join(images_dir, filename)
                         
                         # บันทึกไฟล์
                         with open(filepath, 'wb') as f:
@@ -438,9 +455,14 @@ def generate_chart_image_fast(
 
                 if save_to_file:
                     # บันทึกเป็นไฟล์
+                    images_dir = "images"
+                    if not os.path.exists(images_dir):
+                        os.makedirs(images_dir)
+                        print(f"📁 Created directory: {images_dir}")
+                    
                     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
                     filename = f"chart_{frame}_{timestamp}_{str(uuid.uuid4())[:8]}.png"
-                    filepath = os.path.join("images", filename)
+                    filepath = os.path.join(images_dir, filename)
                     
                     with open(filepath, 'wb') as f:
                         f.write(img_bytes)
@@ -479,9 +501,14 @@ def generate_chart_image_fast(
                 img_bytes = pio.to_image(fig, format="png", width=width, height=height, engine="orca")
                 
                 if save_to_file:
+                    images_dir = "images"
+                    if not os.path.exists(images_dir):
+                        os.makedirs(images_dir)
+                        print(f"📁 Created directory: {images_dir}")
+                    
                     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
                     filename = f"chart_{frame}_{timestamp}_{str(uuid.uuid4())[:8]}.png"
-                    filepath = os.path.join("images", filename)
+                    filepath = os.path.join(images_dir, filename)
                     
                     with open(filepath, 'wb') as f:
                         f.write(img_bytes)
