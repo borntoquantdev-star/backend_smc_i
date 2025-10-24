@@ -31,6 +31,8 @@ pip install -r requirements.txt
 #ถ้า error ให้ update pip  
 python.exe -m pip install --upgrade pip
 
+# ข้อควรระวัง # ===== MetaTrader5 Configuration =====
+# MT5_SYMBOL = "XAUUSD"  # Gold/USD ต้องใช้ SYMBOL ตาม ที่ broker กำหนด
 
 # Start server
 uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
