@@ -50,7 +50,6 @@ Size Reduction:     99.8% (from 44.7 MB to 94 KB)
 
 $ cd backend
 $ pip install -r requirements.txt
-$ cp .env.example .env  # Optional: configure n8n
 $ uvicorn main_fixed:app --reload
 
 Server: http://localhost:8000

@@ -8,10 +8,6 @@ FastAPI server สำหรับ Smart Money Concepts trading indicators
 # Install dependencies
 pip install -r requirements.txt
 
-# Configure n8n (optional)
-cp .env.example .env
-# Edit N8N_WEBHOOK_URL in .env
-
 # Start server
 uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
 ```
@@ -31,18 +27,8 @@ uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
   - Image caching system
   - 5-10s → 2-3s generation time
 
-- **`n8n_webhook.py`** (12 KB) - n8n integration module
-  - Webhook communication
-  - Async/sync modes
-  - Base64 image encoding
-
-- **`chart_mpl.py`** (9 KB) - Matplotlib chart generator
-  - Alternative charting backend
-  - PNG export utilities
-
 ### Configuration
 - **`requirements.txt`** - Python dependencies
-- **`.env.example`** - Configuration template
 - **`.gitignore`** - Git ignore rules
 
 ## 🔌 API Endpoints
@@ -100,16 +86,6 @@ POST /indicators-with-n8n?frame={tf}       # Send indicators only
 
 ## ⚙️ Configuration
 
-### Environment Variables (`.env`)
-
-```env
-# n8n Webhook URL
-N8N_WEBHOOK_URL=https://your-n8n-instance.com/webhook/smc
-
-# Optional: Request timeout (seconds)
-N8N_REQUEST_TIMEOUT=30
-```
-
 ### MetaTrader5 Setup (Optional)
 
 **Requirements**:
@@ -136,7 +112,7 @@ smartmoneyconcepts==1.0.4 # SMC indicators
 plotly==5.18.0            # Charts
 kaleido==0.2.1            # Image export
 requests==2.31.0          # HTTP client
-python-dotenv==1.0.1      # Environment config
+python-dotenv==1.0.1      # (Not used, can be removed)
 ```
 
 **Optional**:
@@ -157,11 +133,8 @@ curl "http://localhost:8000/data?frame=1m&index=100"
 # Get indicators
 curl "http://localhost:8000/indicators?frame=15m&index=500"
 
-# Test n8n connection
-curl "http://localhost:8000/test-n8n"
-
 # Send to n8n (async, no image for speed)
-curl -X POST "http://localhost:8000/send-to-n8n?frame=1m&index=1000&send_async=true&include_image=false"
+curl -X POST "http://localhost:8000/send-to-n8n?frame=1m&index=1000&include_image=false"
 ```
 
 ### Python Usage
@@ -236,10 +209,10 @@ add_FVG(), add_swing_highs_lows()   # Indicator overlays
   2. Set `include_image=false` in requests
   3. Reduce image resolution in code
 
-### n8n Connection Failed
-- **Issue**: "N8N_WEBHOOK_URL not configured"
-- **Solution**: Create `.env` from `.env.example`
-- **Check**: n8n instance running and URL correct
+### n8n Endpoint
+- **Note**: n8n integration is built into main_fixed.py
+- **No configuration needed**: Endpoint is ready to use
+- **Usage**: POST to `/send-to-n8n` with parameters
 
 ## 📊 Performance
 
@@ -258,10 +231,10 @@ add_FVG(), add_swing_highs_lows()   # Indicator overlays
 
 ## 🔐 Security
 
-- `.env` file git-ignored (contains webhook URLs)
-- CORS restricted to `localhost:3000`
-- No authentication (development mode)
+- CORS configured for all origins (update for production)
+- No authentication (add for production use)
 - Input validation on all endpoints
+- Git ignore rules for sensitive files
 
 ## 📝 Notes
 

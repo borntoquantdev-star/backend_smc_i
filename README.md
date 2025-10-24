@@ -16,10 +16,6 @@ cd backend
 # Install dependencies
 pip install -r requirements.txt
 
-# Configure n8n webhook (optional)
-cp .env.example .env
-# Edit .env and set N8N_WEBHOOK_URL
-
 # Start server
 uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
 ```
@@ -109,16 +105,6 @@ curl -X POST "http://localhost:8000/send-to-n8n?frame=1m&index=1000&include_imag
 
 ## ⚙️ Configuration
 
-### Environment Variables (.env)
-
-```env
-# n8n Webhook URL
-N8N_WEBHOOK_URL=https://your-n8n-instance.com/webhook/smc
-
-# Optional: Request timeout (default: 30s)
-N8N_REQUEST_TIMEOUT=30
-```
-
 ### MetaTrader5 Setup (Optional, Windows Only)
 
 1. Install MT5 terminal from MetaQuotes
@@ -137,7 +123,7 @@ smartmoneyconcepts==1.0.4 # SMC indicators
 plotly==5.18.0            # Chart generation
 kaleido==0.2.1            # PNG export
 requests==2.31.0          # HTTP client (n8n)
-python-dotenv==1.0.1      # Environment config
+python-dotenv==1.0.1      # (Not used, can be removed)
 ```
 
 **Optional**: `MetaTrader5` (Windows only, install separately)
@@ -182,11 +168,11 @@ uvicorn main_fixed:app --reload
 # No action needed, works fine without MT5
 ```
 
-### n8n Connection Failed
+### n8n Endpoint
 ```bash
-# Create .env file
-cp .env.example .env
-# Edit N8N_WEBHOOK_URL
+# n8n integration is built-in, no configuration needed
+# Use the /send-to-n8n endpoint directly
+curl -X POST "http://localhost:8000/send-to-n8n?frame=1m&index=1000"
 ```
 
 ## 📚 Documentation
@@ -225,10 +211,10 @@ uvicorn main_fixed:app --host 0.0.0.0 --port 8000 --workers 4
 
 ## 🔐 Security Notes
 
-- `.env` file git-ignored (contains webhook URLs)
-- CORS configured for localhost (update for production)
+- CORS configured for all origins (update for production)
 - No authentication (add for production use)
 - Input validation on all endpoints
+- Git ignore rules for sensitive files
 
 ---
 

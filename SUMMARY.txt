@@ -72,9 +72,7 @@ Required:
   ✓ pip install -r requirements.txt
 
 Optional:
-  ○ .env file (copy from .env.example)
   ○ MetaTrader5 (Windows only, auto-fallback to CSV)
-  ○ n8n webhook URL
 
 ═══════════════════════════════════════════════════════════
 📦 DEPENDENCIES (9 packages)
