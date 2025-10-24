@@ -35,7 +35,7 @@ python.exe -m pip install --upgrade pip
 # MT5_SYMBOL = "XAUUSD"  # Gold/USD ต้องใช้ SYMBOL ตาม ที่ broker กำหนด
 
 # Start server
-uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
+uvicorn main_fixed:app --reload 
 ```
 
 ### Alternative: Direct Installation (Not Recommended)
@@ -43,7 +43,7 @@ uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
 ```bash
 cd backend
 pip install -r requirements.txt
-uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
+uvicorn main_fixed:app --reload 
 ```
 
 Server runs at: `http://localhost:8000`
