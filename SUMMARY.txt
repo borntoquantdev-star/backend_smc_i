@@ -28,12 +28,23 @@ smc_clean/                      (96 KB)
 🚀 QUICK START
 ═══════════════════════════════════════════════════════════
 
+Recommended (Virtual Environment):
+$ cd backend
+$ python -m venv venv
+$ venv\Scripts\activate        # Windows
+$ source venv/bin/activate     # Linux/Mac
+$ pip install -r requirements.txt
+$ uvicorn main_fixed:app --reload
+
+Alternative (Not Recommended):
 $ cd backend
 $ pip install -r requirements.txt
 $ uvicorn main_fixed:app --reload
 
 Server: http://localhost:8000
 Docs: http://localhost:8000/docs
+
+⚠️ Always use virtual environment to avoid package conflicts!
 
 ═══════════════════════════════════════════════════════════
 ✨ FEATURES
@@ -164,8 +175,11 @@ Test Files:       All removed
 📝 NEXT STEPS
 ═══════════════════════════════════════════════════════════
 
-1. SETUP
+1. SETUP (Virtual Environment - RECOMMENDED)
    cd backend
+   python -m venv venv
+   venv\Scripts\activate          # Windows
+   source venv/bin/activate       # Linux/Mac
    pip install -r requirements.txt
 
 2. RUN

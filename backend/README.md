@@ -4,13 +4,33 @@ FastAPI server สำหรับ Smart Money Concepts trading indicators
 
 ## 🚀 Quick Start
 
+### Recommended: Using Virtual Environment
+
 ```bash
+# Create virtual environment
+python -m venv venv
+
+# Activate virtual environment
+# Windows:
+venv\Scripts\activate
+# Linux/Mac:
+source venv/bin/activate
+
 # Install dependencies
 pip install -r requirements.txt
 
 # Start server
 uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
 ```
+
+### Alternative: Direct Installation (Not Recommended)
+
+```bash
+pip install -r requirements.txt
+uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
+```
+
+**⚠️ Important**: Always use a virtual environment to avoid package conflicts with your system Python installation.
 
 ## 📁 Files Overview
 
@@ -236,12 +256,43 @@ add_FVG(), add_swing_highs_lows()   # Indicator overlays
 - Input validation on all endpoints
 - Git ignore rules for sensitive files
 
+## 💡 Best Practices
+
+### Virtual Environment (Strongly Recommended)
+Always use a virtual environment to isolate project dependencies:
+
+```bash
+# Create venv
+python -m venv venv
+
+# Activate
+venv\Scripts\activate          # Windows
+source venv/bin/activate       # Linux/Mac
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+**Benefits**:
+- ✅ Avoid conflicts with system packages
+- ✅ Easy dependency management
+- ✅ Reproducible environments
+- ✅ Clean uninstall (just delete venv folder)
+
+### Development Workflow
+1. Always activate virtual environment first
+2. Use `main_fixed.py` (not `main.py`)
+3. Keep MT5 terminal running (Windows) or use CSV fallback
+4. Monitor logs for errors
+5. Test endpoints with `/docs` (Swagger UI)
+
 ## 📝 Notes
 
 - Use `main_fixed.py` for stability
 - MT5 is optional (auto-fallback to CSV)
 - Chart optimizer automatically enabled
 - Image caching cleared on restart
+- Virtual environment folder (`venv/`) is git-ignored
 
 ## Credits
 

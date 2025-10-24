@@ -10,8 +10,19 @@ Backend API server สำหรับคำนวณและแสดงผล 
 
 ## 🚀 Quick Start
 
+### Recommended: Using Virtual Environment
+
 ```bash
 cd backend
+
+# Create virtual environment
+python -m venv venv
+
+# Activate virtual environment
+# On Windows:
+venv\Scripts\activate
+# On Linux/Mac:
+source venv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
@@ -20,7 +31,17 @@ pip install -r requirements.txt
 uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
 ```
 
+### Alternative: Direct Installation (Not Recommended)
+
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
+```
+
 Server runs at: `http://localhost:8000`
+
+**Note**: Using a virtual environment is strongly recommended to avoid conflicts with system-wide Python packages.
 
 ## 📁 Project Structure
 
