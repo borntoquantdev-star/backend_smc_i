@@ -36,7 +36,7 @@ smc_clean/
 └── [Documentation files]      # Setup guides
 ```
 
-**Total Size**: 94 KB (backend only, ready to deploy)
+**Total Size**: 96 KB (backend only, ready to deploy)
 
 ## ✨ Features
 
@@ -216,9 +216,24 @@ uvicorn main_fixed:app --host 0.0.0.0 --port 8000 --workers 4
 - Input validation on all endpoints
 - Git ignore rules for sensitive files
 
+## Credits & Acknowledgments
+
+This project uses the following open-source library:
+
+- **[smart-money-concepts](https://github.com/joshyattridge/smart-money-concepts)** by [@joshyattridge](https://github.com/joshyattridge)
+  - SMC indicators calculation library
+  - License: MIT
+  - Used for: FVG, Swing Points, BOS/CHOCH, Order Blocks, Liquidity detection
+
+Special thanks to Josh Yattridge for creating and maintaining this excellent library that makes Smart Money Concepts analysis accessible to everyone.
+
+## 📄 License
+
+This project's code is provided as-is. The `smartmoneyconcepts` library is licensed under the MIT License.
+
 ---
 
 **Last Updated**: October 24, 2025
 **Status**: Production Ready
-**Size**: 94 KB (backend only - essential files)
+**Size**: 96 KB (backend only - essential files + LICENSE)
 **Server**: Use `main_fixed.py` for stability

@@ -1,12 +1,15 @@
-📁 smc_clean/ (94 KB - Backend Only, Essential Files)
+📁 smc_clean/ (96 KB - Backend Only, Essential Files)
 │
-├── 📄 README.md (6.5 KB)
+├── 📄 README.md (6.7 KB)
 │   └── → Backend API overview, setup, endpoints
+│
+├── 📄 LICENSE (1.4 KB)
+│   └── → MIT License + Third-party credits
 │
 ├── 📄 STRUCTURE.txt (this file)
 │   └── → Visual structure
 │
-├── 📄 SUMMARY.txt (11 KB)
+├── 📄 SUMMARY.txt (12 KB)
 │   └── → Complete summary
 │
 └── 🐍 backend/ (62 KB - Core Files Only)
@@ -31,9 +34,9 @@
 📊 STATISTICS
 ═══════════════════════════════════════════════════════════
 
-Total Size:         94 KB (backend only, essential files)
+Total Size:         96 KB (backend only, essential files)
 Backend Code:       43 KB (2 Python files only)
-Documentation:      14 KB (2 README files)
+Documentation:      20 KB (2 README + LICENSE + guides)
 Configuration:      1 KB (requirements, gitignore)
 
 Ready for:          ✅ GitHub/GitLab

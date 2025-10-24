@@ -4,18 +4,19 @@
 
 📦 Package: Smart Money Concepts Trading Indicator Backend
 🎯 Version: October 2025 (Production)
-📊 Size: 94 KB (backend only - essential files)
-📁 Files: 7 files total
+📊 Size: 96 KB (backend only - essential files)
+📁 Files: 9 files total
 
 ═══════════════════════════════════════════════════════════
 📂 FOLDER STRUCTURE
 ═══════════════════════════════════════════════════════════
 
-smc_clean/                      (94 KB)
+smc_clean/                      (96 KB)
 │
-├── README.md                   (6.5 KB)
-├── STRUCTURE.txt               (4.1 KB)
-├── SUMMARY.txt                 (11 KB)
+├── README.md                   (6.7 KB)
+├── LICENSE                     (1.4 KB)
+├── STRUCTURE.txt               (3.6 KB)
+├── SUMMARY.txt                 (12 KB)
 └── backend/                    (62 KB - Essential Only)
     ├── main_fixed.py           (21 KB) ⭐ MAIN SERVER
     ├── chart_optimizer.py      (22 KB)
@@ -93,7 +94,7 @@ python-dotenv==1.0.1      - Environment config
 ═══════════════════════════════════════════════════════════
 
 Original Size:    44.7 MB (web/ folder with everything)
-Cleaned Size:     94 KB (backend only, essential files)
+Cleaned Size:     96 KB (backend only, essential files + LICENSE)
 Size Reduction:   99.8% smaller
 Files Removed:    100+ unnecessary files
 Backup Files:     All removed (App copy*.js, etc.)
@@ -194,6 +195,18 @@ Example Requests:
   http://localhost:8000/indicators?frame=15m&index=500
 
 ═══════════════════════════════════════════════════════════
+🙏 CREDITS & ACKNOWLEDGMENTS
+═══════════════════════════════════════════════════════════
+
+This project uses the smart-money-concepts library:
+- Repository: https://github.com/joshyattridge/smart-money-concepts
+- Author: Josh Yattridge (@joshyattridge)
+- License: MIT
+- Used for: SMC indicators (FVG, Swing Points, BOS/CHOCH, OB, Liquidity)
+
+Special thanks for making Smart Money Concepts analysis accessible!
+
+═══════════════════════════════════════════════════════════
 📅 VERSION INFO
 ═══════════════════════════════════════════════════════════
 
@@ -208,5 +221,5 @@ Recommended Use:  Use main_fixed.py for stability
 🎉 This package is ready to upload and deploy!
 
 Location: E:\work\week3_10_25\smc ict\smc_clean\
-Size: 94 KB (7 files - essential only)
+Size: 96 KB (9 files - essential only + LICENSE)
 

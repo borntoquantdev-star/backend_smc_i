@@ -243,6 +243,10 @@ add_FVG(), add_swing_highs_lows()   # Indicator overlays
 - Chart optimizer automatically enabled
 - Image caching cleared on restart
 
+## Credits
+
+This project uses the **[smart-money-concepts](https://github.com/joshyattridge/smart-money-concepts)** library by [@joshyattridge](https://github.com/joshyattridge) for SMC indicators calculation (FVG, Swing Points, BOS/CHOCH, Order Blocks, Liquidity). Licensed under MIT.
+
 ---
 
 **File**: `main_fixed.py` (21 KB)
