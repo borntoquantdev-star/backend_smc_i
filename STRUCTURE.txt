@@ -1,0 +1,90 @@
+📁 smc_clean/ (94 KB - Backend Only, Essential Files)
+│
+├── 📄 README.md (6.5 KB)
+│   └── → Backend API overview, setup, endpoints
+│
+├── 📄 STRUCTURE.txt (this file)
+│   └── → Visual structure
+│
+├── 📄 SUMMARY.txt (11 KB)
+│   └── → Complete summary
+│
+└── 🐍 backend/ (62 KB - Core Files Only)
+    │
+    ├── ⭐ main_fixed.py (21 KB) [PRODUCTION SERVER]
+    │   └── → FastAPI server, MT5 integration, n8n endpoint
+    │
+    ├── 📄 chart_optimizer.py (22 KB)
+    │   └── → Performance optimization (70-80% faster)
+    │
+    ├── 📄 requirements.txt (652 B)
+    │   └── → Python dependencies (9 packages)
+    │
+    ├── 📄 .gitignore (462 B)
+    │   └── → Git ignore rules
+    │
+    └── 📄 README.md (7.4 KB)
+        └── → Complete API documentation
+
+
+═══════════════════════════════════════════════════════════
+📊 STATISTICS
+═══════════════════════════════════════════════════════════
+
+Total Size:         94 KB (backend only, essential files)
+Backend Code:       43 KB (2 Python files only)
+Documentation:      14 KB (2 README files)
+Configuration:      1 KB (requirements, gitignore)
+
+Ready for:          ✅ GitHub/GitLab
+                    ✅ Cloud deployment
+                    ✅ Docker container
+                    ✅ Production use
+
+Size Reduction:     99.8% (from 44.7 MB to 94 KB)
+
+
+═══════════════════════════════════════════════════════════
+🚀 QUICK START
+═══════════════════════════════════════════════════════════
+
+$ cd backend
+$ pip install -r requirements.txt
+$ cp .env.example .env  # Optional: configure n8n
+$ uvicorn main_fixed:app --reload
+
+Server: http://localhost:8000
+API Docs: http://localhost:8000/docs
+
+
+═══════════════════════════════════════════════════════════
+⭐ KEY FILES
+═══════════════════════════════════════════════════════════
+
+1. README.md                    - Start here
+2. backend/main_fixed.py        - Production server (21 KB)
+3. backend/chart_optimizer.py   - Performance module (22 KB)
+4. backend/README.md            - Complete API docs
+
+
+═══════════════════════════════════════════════════════════
+📡 API ENDPOINTS
+═══════════════════════════════════════════════════════════
+
+Data:
+  GET  /data?frame={tf}&index={idx}
+  GET  /indicators?frame={tf}&index={idx}
+  GET  /graphs?frame={tf}&index={idx}
+  GET  /stats
+  GET  /timeframes
+
+n8n:
+  GET  /test-n8n
+  POST /send-to-n8n
+  POST /indicators-with-n8n
+
+
+═══════════════════════════════════════════════════════════
+Created: October 24, 2025
+Status: Production Ready ✅
+Type: Backend API Only

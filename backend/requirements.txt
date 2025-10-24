@@ -1,0 +1,31 @@
+# ===== FastAPI Backend Dependencies =====
+# Python dependencies สำหรับ Smart Money Concepts Trading Application
+
+# Web Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+
+# CORS Middleware
+python-multipart==0.0.6
+
+# Data Processing
+pandas==2.2.0
+numpy==1.26.3
+
+# Smart Money Concepts Library
+smartmoneyconcepts==1.0.4
+
+# Charting & Visualization
+plotly==5.18.0
+kaleido==0.2.1  # Required for Plotly image export (PNG, JPG, etc.)
+
+# HTTP Requests (for n8n webhook)
+requests==2.31.0
+
+# Environment Variables
+python-dotenv==1.0.1
+
+# Optional: Development Tools
+# black==24.1.1
+# flake8==7.0.0
+# pytest==7.4.4
