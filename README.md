@@ -35,7 +35,7 @@ python.exe -m pip install --upgrade pip
 # MT5_SYMBOL = "XAUUSD"  # Gold/USD ต้องใช้ SYMBOL ตาม ที่ broker กำหนด
 
 # Start server
-uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
+uvicorn main_fixed:app --reload 
 ```
 
 ### Alternative: Direct Installation (Not Recommended)
@@ -43,7 +43,7 @@ uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
 ```bash
 cd backend
 pip install -r requirements.txt
-uvicorn main_fixed:app --reload --host 0.0.0.0 --port 8000
+uvicorn main_fixed:app --reload 
 ```
 
 Server runs at: `http://localhost:8000`
@@ -88,16 +88,12 @@ smc_clean/
 
 ### Core Data
 ```bash
-GET  /data?frame={tf}&index={idx}           # Raw OHLCV data
-GET  /indicators?frame={tf}&index={idx}     # SMC indicators
-GET  /graphs?frame={tf}&index={idx}         # Plotly chart JSON
 GET  /timeframes                            # Supported timeframes
 GET  /stats                                 # Dataset statistics
 ```
 
 ### n8n Integration
 ```bash
-GET  /test-n8n                              # Test webhook
 POST /send-to-n8n?frame={tf}&index={idx}   # Send data + image
 POST /indicators-with-n8n?frame={tf}       # Send indicators only
 ```
@@ -115,11 +111,6 @@ POST /indicators-with-n8n?frame={tf}       # Send indicators only
 # OHLCV data
 curl "http://localhost:8000/data?frame=1m&index=100"
 
-# Indicators
-curl "http://localhost:8000/indicators?frame=15m&index=500"
-
-# Chart JSON
-curl "http://localhost:8000/graphs?frame=4h&index=1000"
 ```
 
 ### Send to n8n
