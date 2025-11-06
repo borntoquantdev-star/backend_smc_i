@@ -53,124 +53,96 @@ def create_simplified_chart(
     - ใช้ resolution ต่ำกว่า (800x400 แทน 1200x600)
     - Combine traces ที่เหมือนกัน
     """
+    try:
+        print(f"📊 Creating chart: df={len(window_df)}, fvg={len(fvg_data)}, swing={len(swing_data)}, bos_choch={len(bos_choch_data)}, ob={len(ob_data)}, liq={len(liquidity_data)}")
 
-    # สร้างกราฟแท่งเทียน (ลด candles ลงเหลือ 50 แท่งสุดท้าย)
-    max_candles = 50
-    if len(window_df) > max_candles:
-        window_df = window_df.iloc[-max_candles:].copy()
+        # สร้างกราฟแท่งเทียน (ลด candles ลงเหลือ 50 แท่งสุดท้าย)
+        max_candles = 50
+        if len(window_df) > max_candles:
+            window_df = window_df.iloc[-max_candles:].copy()
 
-    fig = go.Figure(
-        data=[
-            go.Candlestick(
-                x=window_df.index,
-                open=window_df["open"],
-                high=window_df["high"],
-                low=window_df["low"],
-                close=window_df["close"],
-                increasing_line_color="#77dd76",
-                decreasing_line_color="#ff6962",
-                name="Price"
-            )
-        ]
-    )
-
-    # === 1. FVG (เฉพาะที่ active) ===
-    active_fvg_count = 0
-    for i in range(len(fvg_data["FVG"]) - 1, -1, -1):  # loop จากหลังมาหน้า
-        if not np.isnan(fvg_data["FVG"][i]):
-            # เช็คว่า mitigated หรือยัง
-            mitigated_idx = fvg_data["MitigatedIndex"][i]
-            if mitigated_idx == 0 and active_fvg_count < 3:  # เอาแค่ 3 FVG active ล่าสุด
-                fig.add_shape(
-                    type="rect",
-                    x0=window_df.index[i],
-                    y0=fvg_data["Top"][i],
-                    x1=window_df.index[-1],  # ยืดไปจนสุดท้าย
-                    y1=fvg_data["Bottom"][i],
-                    line=dict(width=0),
-                    fillcolor="yellow",
-                    opacity=0.15,
+        fig = go.Figure(
+            data=[
+                go.Candlestick(
+                    x=window_df.index,
+                    open=window_df["open"],
+                    high=window_df["high"],
+                    low=window_df["low"],
+                    close=window_df["close"],
+                    increasing_line_color="#77dd76",
+                    decreasing_line_color="#ff6962",
+                    name="Price"
                 )
-                active_fvg_count += 1
-
-    # === 2. Swing Highs/Lows (ลดลงเหลือแค่ swing points เด่นๆ) ===
-    swing_indexes = []
-    swing_levels = []
-    for i in range(len(swing_data)):
-        if not np.isnan(swing_data["HighLow"][i]):
-            swing_indexes.append(i)
-            swing_levels.append(swing_data["Level"][i])
-
-    # เอาแค่ 10 swing points ล่าสุด
-    if len(swing_indexes) > 10:
-        swing_indexes = swing_indexes[-10:]
-        swing_levels = swing_levels[-10:]
-
-    for i in range(len(swing_indexes) - 1):
-        fig.add_trace(
-            go.Scatter(
-                x=[window_df.index[swing_indexes[i]], window_df.index[swing_indexes[i + 1]]],
-                y=[swing_levels[i], swing_levels[i + 1]],
-                mode="lines",
-                line=dict(
-                    color="rgba(255, 0, 0, 0.3)" if swing_data["HighLow"][swing_indexes[i]] == 1 else "rgba(0, 128, 0, 0.3)",
-                    width=1
-                ),
-                showlegend=False
-            )
+            ]
         )
 
-    # === 3. BOS/CHOCH (เฉพาะ 5 อันล่าสุด พร้อม labels) ===
-    bos_count = 0
-    annotations = []  # เก็บ annotations
+        # === 1. FVG (เฉพาะที่ active) ===
+        try:
+            active_fvg_count = 0
+            if len(fvg_data) > 0 and "FVG" in fvg_data.columns:
+                for i in range(len(fvg_data["FVG"]) - 1, -1, -1):  # loop จากหลังมาหน้า
+                    if i < len(window_df) and not np.isnan(fvg_data["FVG"].iloc[i]):
+                        # เช็คว่า mitigated หรือยัง
+                        mitigated_idx = fvg_data["MitigatedIndex"].iloc[i] if "MitigatedIndex" in fvg_data.columns else 0
+                        if mitigated_idx == 0 and active_fvg_count < 3:  # เอาแค่ 3 FVG active ล่าสุด
+                            fig.add_shape(
+                                type="rect",
+                                x0=window_df.index[i],
+                                y0=fvg_data["Top"].iloc[i],
+                                x1=window_df.index[-1],  # ยืดไปจนสุดท้าย
+                                y1=fvg_data["Bottom"].iloc[i],
+                                line=dict(width=0),
+                                fillcolor="yellow",
+                                opacity=0.15,
+                            )
+                            active_fvg_count += 1
+        except Exception as fvg_error:
+            print(f"⚠️  FVG plotting error: {str(fvg_error)}")
+
+        # === 2. Swing Highs/Lows (ลดลงเหลือแค่ swing points เด่นๆ) ===
+        try:
+            swing_indexes = []
+            swing_levels = []
+            if len(swing_data) > 0 and "HighLow" in swing_data.columns:
+                for i in range(len(swing_data)):
+                    if i < len(window_df) and not np.isnan(swing_data["HighLow"].iloc[i]):
+                        swing_indexes.append(i)
+                        swing_levels.append(swing_data["Level"].iloc[i])
+
+                # เอาแค่ 10 swing points ล่าสุด
+                if len(swing_indexes) > 10:
+                    swing_indexes = swing_indexes[-10:]
+                    swing_levels = swing_levels[-10:]
+
+                for i in range(len(swing_indexes) - 1):
+                    if swing_indexes[i] < len(window_df) and swing_indexes[i + 1] < len(window_df):
+                        fig.add_trace(
+                            go.Scatter(
+                                x=[window_df.index[swing_indexes[i]], window_df.index[swing_indexes[i + 1]]],
+                                y=[swing_levels[i], swing_levels[i + 1]],
+                                mode="lines",
+                                line=dict(
+                                    color="rgba(255, 0, 0, 0.3)" if swing_data["HighLow"].iloc[swing_indexes[i]] == 1 else "rgba(0, 128, 0, 0.3)",
+                                    width=1
+                                ),
+                                showlegend=False
+                            )
+                        )
+        except Exception as swing_error:
+            print(f"⚠️  Swing plotting error: {str(swing_error)}")
+
+        return fig
     
-    for i in range(len(bos_choch_data["BOS"]) - 1, -1, -1):
-        if not np.isnan(bos_choch_data["BOS"][i]) and bos_count < 5:
-            broken_idx = int(bos_choch_data["BrokenIndex"][i])
-            is_bullish = bos_choch_data["BOS"][i] == 1
-            label = "BOS↑" if is_bullish else "BOS↓"
-            color = "rgba(0, 255, 0, 0.6)" if is_bullish else "rgba(255, 0, 0, 0.6)"
-            
-            fig.add_trace(
-                go.Scatter(
-                    x=[window_df.index[i], window_df.index[broken_idx]],
-                    y=[bos_choch_data["Level"][i], bos_choch_data["Level"][i]],
-                    mode="lines",
-                    line=dict(color=color, width=2),
-                    showlegend=False
-                )
-            )
-            
-            # เพิ่ม annotation
-            annotations.append(
-                dict(
-                    x=window_df.index[broken_idx],
-                    y=bos_choch_data["Level"][i],
-                    text=label,
-                    showarrow=False,
-                    font=dict(size=10, color=color),
-                    xanchor="left",
-                    yanchor="bottom" if is_bullish else "top"
-                )
-            )
-            bos_count += 1
-    
-    # เช็ค CHOCH
-    choch_count = 0
-    for i in range(len(bos_choch_data["CHOCH"]) - 1, -1, -1):
-        if not np.isnan(bos_choch_data["CHOCH"][i]) and choch_count < 3:
-            broken_idx = int(bos_choch_data["BrokenIndex"][i])
-            is_bullish = bos_choch_data["CHOCH"][i] == 1
-            label = "CHoCH↑" if is_bullish else "CHoCH↓"
-            color = "rgba(255, 165, 0, 0.6)"
-            
-            fig.add_trace(
-                go.Scatter(
-                    x=[window_df.index[i], window_df.index[broken_idx]],
-                    y=[bos_choch_data["Level"][i], bos_choch_data["Level"][i]],
-                    mode="lines",
-                    line=dict(color=color, width=2, dash="dash"),
-                    showlegend=False
+    except Exception as chart_error:
+        print(f"❌ Chart creation error: {str(chart_error)}")
+        # คืนกราฟพื้นฐานถ้า error
+        fig = go.Figure()
+        fig.update_layout(
+            title="Chart Error",
+            width=width,
+            height=height
+        )
+        return fig
                 )
             )
             
@@ -291,10 +263,12 @@ def generate_chart_image_fast(
 ) -> Optional[str]:
     """
     สร้างรูปภาพกราฟแบบเร็ว พร้อม caching
+    
+    *** แก้ไข: ใช้ indicators ที่ส่งมาจาก main_fixed.py แทนการคำนวณใหม่ ***
 
     Args:
         df: DataFrame ข้อมูล OHLC
-        swing, fvg, bos_choch, ob, liquidity: indicator DataFrames
+        swing, fvg, bos_choch, ob, liquidity: indicator DataFrames ที่คำนวณแล้วจาก main
         frame: timeframe (สำหรับ cache key)
         use_cache: ใช้ cache หรือไม่ (default: True)
         width, height: ขนาดรูปภาพ (default: 800x400)
@@ -327,27 +301,44 @@ def generate_chart_image_fast(
         start_time = time.time()
 
         # เตรียมข้อมูล (ใช้ window ที่กำหนด)
-        if len(df) > window:
-            window_df = df.iloc[-window:].copy()
-        else:
-            window_df = df.copy()
+        try:
+            if len(df) > window:
+                window_df = df.iloc[-window:].copy()
+                # ตัด indicators ให้ตรงกับ window_df อย่างปลอดภัย
+                min_len = min(len(swing), len(fvg), len(bos_choch), len(ob), len(liquidity))
+                actual_window = min(window, min_len, len(df))
+                
+                print(f"📊 Window calculation: requested={window}, df_len={len(df)}, indicators_min_len={min_len}, actual_window={actual_window}")
+                
+                window_df = df.iloc[-actual_window:].copy()
+                window_swing = swing.iloc[-actual_window:].copy() if len(swing) >= actual_window else swing.copy()
+                window_fvg = fvg.iloc[-actual_window:].copy() if len(fvg) >= actual_window else fvg.copy()
+                window_bos_choch = bos_choch.iloc[-actual_window:].copy() if len(bos_choch) >= actual_window else bos_choch.copy()
+                window_ob = ob.iloc[-actual_window:].copy() if len(ob) >= actual_window else ob.copy()
+                window_liquidity = liquidity.iloc[-actual_window:].copy() if len(liquidity) >= actual_window else liquidity.copy()
+            else:
+                window_df = df.copy()
+                window_swing = swing.copy()
+                window_fvg = fvg.copy()
+                window_bos_choch = bos_choch.copy()
+                window_ob = ob.copy()
+                window_liquidity = liquidity.copy()
 
-        # แปลงเป็น datetime index
-        window_df["date"] = pd.to_datetime(window_df["date"])
-        window_df = window_df.set_index("date")
+            # แปลงเป็น datetime index
+            window_df["date"] = pd.to_datetime(window_df["date"])
+            window_df = window_df.set_index("date")
+            
+        except Exception as window_error:
+            print(f"❌ Window preparation error: {str(window_error)}")
+            return None
 
-        # คำนวณ indicators สำหรับ window (เร็วกว่าใช้ของเดิม)
-        from smartmoneyconcepts import smc
-        fvg_data = smc.fvg(window_df, join_consecutive=True)
-        swing_data = smc.swing_highs_lows(window_df, swing_length=5)
-        bos_choch_data = smc.bos_choch(window_df, swing_data)
-        ob_data = smc.ob(window_df, swing_data)
-        liquidity_data = smc.liquidity(window_df, swing_data)
-
+        # ใช้ indicators ที่ส่งมาแทนการคำนวณใหม่ (แก้ไขปัญหาความไม่ตรงกัน)
+        print(f"📊 Using existing indicators (ตรงกับ JSON data แล้ว)")
+        
         # สร้างกราฟแบบ simplified
         fig = create_simplified_chart(
-            window_df, fvg_data, swing_data, bos_choch_data,
-            ob_data, liquidity_data, width, height
+            window_df, window_fvg, window_swing, window_bos_choch,
+            window_ob, window_liquidity, width, height
         )
 
         chart_time = time.time() - start_time
@@ -362,29 +353,18 @@ def generate_chart_image_fast(
             # วิธีที่ 1: ใช้ matplotlib (เร็วและเสถียร)
             try:
                 print(f"   Trying matplotlib renderer...")
-                # ลองหลายวิธีการ import
-                import sys
-                import os
-                try:
-                    from .chart_mpl import create_chart_matplotlib
-                except ImportError:
-                    try:
-                        from chart_mpl import create_chart_matplotlib
-                    except ImportError:
-                        current_dir = os.path.dirname(os.path.abspath(__file__))
-                        sys.path.append(current_dir)
-                        from chart_mpl import create_chart_matplotlib
+                from chart_mpl import create_chart_matplotlib
 
                 img_data_uri = create_chart_matplotlib(
-                    df=df,
-                    swing=swing,
-                    fvg=fvg,
-                    bos_choch=bos_choch,
-                    ob=ob,
-                    liquidity=liquidity,
+                    df=window_df.reset_index(),  # ส่ง window_df แทน df เต็ม
+                    swing=window_swing,
+                    fvg=window_fvg,
+                    bos_choch=window_bos_choch,
+                    ob=window_ob,
+                    liquidity=window_liquidity,
                     width=width,
                     height=height,
-                    max_candles=50
+                    max_candles=window
                 )
 
                 if img_data_uri:
@@ -397,16 +377,10 @@ def generate_chart_image_fast(
                         base64_data = img_data_uri.split(',')[1]
                         img_bytes = base64.b64decode(base64_data)
                         
-                        # สร้างโฟลเดอร์ images ถ้ายังไม่มี
-                        images_dir = "images"
-                        if not os.path.exists(images_dir):
-                            os.makedirs(images_dir)
-                            print(f"📁 Created directory: {images_dir}")
-                        
                         # สร้างชื่อไฟล์ unique
                         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
                         filename = f"chart_{frame}_{timestamp}_{str(uuid.uuid4())[:8]}.png"
-                        filepath = os.path.join(images_dir, filename)
+                        filepath = os.path.join("images", filename)
                         
                         # บันทึกไฟล์
                         with open(filepath, 'wb') as f:
@@ -455,14 +429,9 @@ def generate_chart_image_fast(
 
                 if save_to_file:
                     # บันทึกเป็นไฟล์
-                    images_dir = "images"
-                    if not os.path.exists(images_dir):
-                        os.makedirs(images_dir)
-                        print(f"📁 Created directory: {images_dir}")
-                    
                     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
                     filename = f"chart_{frame}_{timestamp}_{str(uuid.uuid4())[:8]}.png"
-                    filepath = os.path.join(images_dir, filename)
+                    filepath = os.path.join("images", filename)
                     
                     with open(filepath, 'wb') as f:
                         f.write(img_bytes)
@@ -501,14 +470,9 @@ def generate_chart_image_fast(
                 img_bytes = pio.to_image(fig, format="png", width=width, height=height, engine="orca")
                 
                 if save_to_file:
-                    images_dir = "images"
-                    if not os.path.exists(images_dir):
-                        os.makedirs(images_dir)
-                        print(f"📁 Created directory: {images_dir}")
-                    
                     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
                     filename = f"chart_{frame}_{timestamp}_{str(uuid.uuid4())[:8]}.png"
-                    filepath = os.path.join(images_dir, filename)
+                    filepath = os.path.join("images", filename)
                     
                     with open(filepath, 'wb') as f:
                         f.write(img_bytes)

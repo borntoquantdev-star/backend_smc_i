@@ -4,7 +4,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 import pandas as pd
 import smartmoneyconcepts as smc
-from chart_optimizer import generate_chart_image_fast, get_cache_info
+from chart_optimizer_fixed import generate_chart_image_fast, get_cache_info
 import MetaTrader5 as mt5
 from datetime import datetime, timedelta
 import uvicorn
@@ -22,7 +22,7 @@ app.add_middleware(
 )
 
 # ===== MetaTrader5 Configuration =====
-MT5_SYMBOL = "XAUUSD"  # Gold/USD
+MT5_SYMBOL = "EURUSD"  # Gold/USD
 MT5_LOGIN = None  # จะต้องกำหนด login, password, server ถ้าต้องการเชื่อมต่อ account เฉพาะ
 MT5_PASSWORD = None
 MT5_SERVER = None
@@ -279,11 +279,21 @@ def get_indicators(frame: str = Query("1m"), index: int = Query(0)):
     df = df.reset_index()
     df.columns = [col.lower() for col in df.columns]
     
-    swing = smc.smc.swing_highs_lows(df, swing_length=50)
+    # ปรับ swing_length ให้เหมาะสมกับจำนวนข้อมูล
+    if len(df) >= 200:
+        swing_length = 20
+    elif len(df) >= 100:
+        swing_length = 15
+    elif len(df) >= 50:
+        swing_length = 10
+    else:
+        swing_length = max(5, len(df) // 6)
+    
+    swing = smc.smc.swing_highs_lows(df, swing_length=swing_length)
     fvg = smc.smc.fvg(df, join_consecutive=False)
     bos_choch = smc.smc.bos_choch(df, swing, close_break=True)
     ob = smc.smc.ob(df, swing, close_mitigation=False)
-    liquidity = smc.smc.liquidity(df, swing, range_percent=0.01)
+    liquidity = smc.smc.liquidity(df, swing, range_percent=0.02)
     sessions = smc.smc.sessions(df, session="Custom", start_time="09:30", end_time="16:00", time_zone="UTC")
     retracements = smc.smc.retracements(df, swing)
     
@@ -305,13 +315,13 @@ def get_indicators(frame: str = Query("1m"), index: int = Query(0)):
     
     return jsonable_encoder(sanitized_result)
 
-@app.post("/send-to-n8n")
+@app.get("/send-to-n8n")
 async def send_market_data_to_n8n(
     frame: str = Query("1m"),
     index: int = Query(0),
-    include_image: bool = Query(False, description="สร้างและรวมรูปภาพด้วยหรือไม่"),
+    include_image: bool = Query(False, description="สร้างและรวมรูปภาพด้วยหรือไม่ (แนะนำ: False เพื่อความเร็ว)"),
     chart_candles: int = Query(50, description="จำนวนแท่งเทียนที่จะแสดงในกราฟ (10-200)"),
-    base_url: str = Query("https://0456300bab3e.ngrok-free.app", description="Base URL สำหรับรูปภาพ (เช่น https://your-ngrok-url.ngrok.io)")
+    base_url: str = Query("https://8ee1c74835f3.ngrok-free.app", description="Base URL สำหรับรูปภาพ (เช่น https://your-ngrok-url.ngrok.io)")
 ):
     """
     สร้างข้อมูลตลาดและคืนกลับมาโดยตรง (รองรับ MetaTrader5 live data)
@@ -354,13 +364,109 @@ async def send_market_data_to_n8n(
 
         # คำนวณ Indicators
         print("📈 Calculating indicators...")
-        swing = smc.smc.swing_highs_lows(df, swing_length=50)
+        
+        # ปรับ swing_length ให้เหมาะสมกับจำนวนข้อมูล
+        # ⚠️ OPTION: ใช้ swing_length คงที่เพื่อ consistency across different timeframes
+        # swing_length = 15  # ใช้ค่าเดียวกันเสมอ (uncomment เพื่อใช้งาน)
+        
+        # # ต้องไม่ใหญ่เกินไปจนไม่มี swing points
+        if len(df) >= 200:
+            swing_length = 20  # ใช้ 20 สำหรับข้อมูลมาก (แนะนำสำหรับ HTF analysis)
+        elif len(df) >= 100:
+            swing_length = 15  # ใช้ 15 สำหรับข้อมูลปานกลาง
+        elif len(df) >= 50:
+            swing_length = 10  # กลับมาใช้ 10 สำหรับ 50-100 แท่ง
+        else:
+            swing_length = max(5, len(df) // 6)  # สำหรับ dataset เล็ก
+        print(f"📊 Using swing_length={swing_length} for {len(df)} candles")
+        
+        swing = smc.smc.swing_highs_lows(df, swing_length=swing_length)
         fvg = smc.smc.fvg(df, join_consecutive=False)
         bos_choch = smc.smc.bos_choch(df, swing, close_break=True)
         ob = smc.smc.ob(df, swing, close_mitigation=False)
-        liquidity = smc.smc.liquidity(df, swing, range_percent=0.01)
+        
+        # เพิ่ม range_percent เป็น 2% เพื่อให้ detect liquidity zones ได้ง่ายขึ้น
+        liquidity = smc.smc.liquidity(df, swing, range_percent=0.02)
         sessions = smc.smc.sessions(df, session="Custom", start_time="09:30", end_time="16:00", time_zone="UTC")
         retracements = smc.smc.retracements(df, swing)
+        
+        # Debug: แสดงข้อมูล indicators
+        print(f"\n📊 DEBUG - Indicators after calculation:")
+        print(f"  - swing: {len(swing)} rows, columns: {list(swing.columns)}")
+        if 'HighLow' in swing.columns:
+            non_null_swing = swing['HighLow'].notna().sum()
+            print(f"    HighLow: {non_null_swing} non-null values")
+            if non_null_swing > 0:
+                # แสดง ALL swing points พร้อม index
+                all_swing_points = swing[swing['HighLow'].notna()].copy()
+                all_swing_points['Index'] = all_swing_points.index
+                print(f"    ALL Swing Points (total: {len(all_swing_points)}):")
+                for idx, row in all_swing_points.iterrows():
+                    swing_type = "HIGH" if row['HighLow'] == 1 else "LOW"
+                    print(f"      Index {idx}: {swing_type} at price {row['Level']:.2f}")
+                
+                # แสดง swing high ที่สูงที่สุดและต่ำที่สุด
+                highs = all_swing_points[all_swing_points['HighLow'] == 1]
+                lows = all_swing_points[all_swing_points['HighLow'] == -1]
+                if len(highs) > 0:
+                    highest = highs.loc[highs['Level'].idxmax()]
+                    print(f"    ⚠️  HIGHEST confirmed swing: Index {highest.name}, Price {highest['Level']:.2f}")
+                if len(lows) > 0:
+                    lowest = lows.loc[lows['Level'].idxmin()]
+                    print(f"    ⚠️  LOWEST confirmed swing: Index {lowest.name}, Price {lowest['Level']:.2f}")
+                
+                # แสดงราคาสูง/ต่ำล่าสุดใน 50 candles ท้ายสุด (unconfirmed)
+                recent_n = min(50, len(df))
+                recent_df = df.tail(recent_n)
+                recent_high_idx = recent_df['high'].idxmax()
+                recent_high_price = recent_df['high'].max()
+                recent_low_idx = recent_df['low'].idxmin()
+                recent_low_price = recent_df['low'].min()
+                print(f"\n    📍 Recent highs/lows (last {recent_n} candles, may be unconfirmed):")
+                print(f"       Highest: Index {recent_high_idx}, Price {recent_high_price:.2f}")
+                print(f"       Lowest: Index {recent_low_idx}, Price {recent_low_price:.2f}")
+                
+                # เปรียบเทียบกับ confirmed swing
+                if len(highs) > 0:
+                    diff = recent_high_price - highest['Level']
+                    if diff > 0:
+                        print(f"       ⚠️  Recent high is {diff:.2f} points HIGHER than confirmed swing high!")
+                        print(f"           → Waiting for {swing_length} more candles to confirm new swing high")
+        
+        print(f"  - fvg: {len(fvg)} rows, columns: {list(fvg.columns)}")
+        if 'FVG' in fvg.columns:
+            non_null_fvg = fvg['FVG'].notna().sum()
+            non_zero_fvg = (fvg['FVG'] != 0).sum()
+            print(f"    FVG: {non_null_fvg} non-null, {non_zero_fvg} non-zero")
+        
+        print(f"  - bos_choch: {len(bos_choch)} rows, columns: {list(bos_choch.columns)}")
+        if 'BOS' in bos_choch.columns:
+            non_null_bos = bos_choch['BOS'].notna().sum()
+            non_zero_bos = (bos_choch['BOS'] != 0).sum()
+            print(f"    BOS: {non_null_bos} non-null, {non_zero_bos} non-zero")
+            if non_null_bos > 0:
+                bos_points = bos_choch[bos_choch['BOS'].notna()][['BOS', 'Level', 'BrokenIndex']].head(5)
+                print(f"    BOS points:\n{bos_points}")
+        if 'CHOCH' in bos_choch.columns:
+            non_null_choch = bos_choch['CHOCH'].notna().sum()
+            non_zero_choch = (bos_choch['CHOCH'] != 0).sum()
+            print(f"    CHOCH: {non_null_choch} non-null, {non_zero_choch} non-zero")
+            if non_null_choch > 0:
+                choch_points = bos_choch[bos_choch['CHOCH'].notna()][['CHOCH', 'Level', 'BrokenIndex']].head(5)
+                print(f"    CHoCH points:\n{choch_points}")
+        
+        print(f"  - ob: {len(ob)} rows, columns: {list(ob.columns)}")
+        if 'OB' in ob.columns:
+            non_null_ob = ob['OB'].notna().sum()
+            non_zero_ob = (ob['OB'] != 0).sum()
+            print(f"    OB: {non_null_ob} non-null, {non_zero_ob} non-zero")
+        
+        print(f"  - liquidity: {len(liquidity)} rows, columns: {list(liquidity.columns)}")
+        if 'Liquidity' in liquidity.columns:
+            non_null_liq = liquidity['Liquidity'].notna().sum()
+            non_zero_liq = (liquidity['Liquidity'] != 0).sum()
+            print(f"    Liquidity: {non_null_liq} non-null, {non_zero_liq} non-zero")
+        print("")
 
         # สร้าง Merged Format - แต่ละ candle มี indicators ทั้งหมดใน object เดียว
         print("🔄 Building merged format...")
